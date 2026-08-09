@@ -6,11 +6,13 @@ const fromCurr = document.querySelector(".from select");
 const toCurr = document.querySelector(".to select");
 const msg = document.querySelector(".msg");
 
+
 for (let select of dropdowns) {
   for (let currCode in countryList) {
     let newOption = document.createElement("option");
     newOption.innerText = currCode;
     newOption.value = currCode;
+    
     if (select.name === "from" && currCode === "USD") {
       newOption.selected = "selected";
     } else if (select.name === "to" && currCode === "PKR") {
@@ -19,6 +21,7 @@ for (let select of dropdowns) {
     select.append(newOption);
   }
 
+  
   select.addEventListener("change", (evt) => {
     updateFlag(evt.target);
   });
@@ -27,6 +30,7 @@ for (let select of dropdowns) {
 const updateExchangeRate = async () => {
   let amount = document.querySelector(".amount input");
   let amtVal = amount.value;
+  
   
   if (amtVal === "" || amtVal < 1) {
     amtVal = 1;
@@ -53,18 +57,36 @@ const updateExchangeRate = async () => {
   }
 };
 
+
 const updateFlag = (element) => {
   let currCode = element.value;
   let countryCode = countryList[currCode];
-  let newSrc = `https://flagsapi.com/${countryCode}/flat/64.png`;
+  
+  
+  let newSrc = `https://flagcdn.com/w40/${countryCode.toLowerCase()}.png`;
   let img = element.parentElement.querySelector("img");
-  img.src = newSrc;
+  
+  
+  let tempImg = new Image();
+  tempImg.src = newSrc;
+  
+  
+  tempImg.onload = () => {
+    img.src = newSrc;
+  };
+
+ 
+  tempImg.onerror = () => {
+    console.warn(`Could not load flag for ${countryCode}`);
+  };
 };
+
 
 btn.addEventListener("click", (evt) => {
   evt.preventDefault();
   updateExchangeRate();
 });
+
 
 window.addEventListener("load", () => {
   updateExchangeRate();
